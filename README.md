@@ -19,7 +19,7 @@ Titanium writes the module ZIP to `ios/dist/`.
 Install the module ZIP in your Titanium module registry and add this entry to the app's `<modules>` in `tiapp.xml`:
 
 ```xml
-<module platform="iphone" version="0.11.0">ti.infinitepager</module>
+<module platform="iphone" version="0.12.1">ti.infinitepager</module>
 ```
 
 ```js
@@ -47,7 +47,7 @@ Add the pager and UIKit's `UIPageControl` as separate views in your window:
 ```xml
 <View id="pager" module="ti.infinitepager" pagingDirection="horizontal" />
 <View id="pageDots" module="ti.infinitepager" method="createNativePagingControl"
-    direction="vertical" right="8" width="44" height="180" />
+    direction="vertical" pagingControlBackgroundStyle="minimal" right="8" width="44" height="180" />
 ```
 
 ```js
@@ -67,6 +67,7 @@ Set these on the pager for its built-in dots, or directly on a standalone contro
 | API | Behavior |
 | --- | --- |
 | `pagingControlColor` | Background color of the paging control. |
+| `pagingControlBackgroundStyle` | Standalone native control only. Use `'minimal'` for bare dots, `'automatic'` for UIKit's adaptive background, or `'prominent'` for the default capsule. |
 | `pageIndicatorColor` | Tint for unselected indicators. |
 | `currentPageIndicatorColor` | Tint for the selected indicator. |
 | `preferredIndicatorImage` | Default image for all page indicators. Accepts a local image path or a Titanium blob, including an SF Symbol from `Ti.UI.iOS.systemImage()`. |
@@ -94,6 +95,7 @@ Set any of the color or preferred image properties to `null` to restore its defa
 | `disableBounce` | Set to `true` for hard edges in finite mode. Defaults to `false`, allowing native bounce at the first and last pages when `infinite` is `false`. |
 | `clipViews` | Defaults to `true`. Set to `false` to allow wider pages to draw outside the pager and to reveal adjacent pages when there is room in the parent. |
 | `clipMode` | Titanium's explicit `Ti.UI.iOS.CLIP_MODE_ENABLED` or `CLIP_MODE_DISABLED` overrides `clipViews`. `CLIP_MODE_DEFAULT` follows `clipViews`. |
+| `hitRect` | Optional touch bounds in local points as `{ x, y, width, height }`. An area outside the pager can begin scrolling, but taps there don't reach page children. Assign `null` to restore normal hit testing. |
 | `scrollingEnabled` | Defaults to `true`. Set to `false` to disable swipe paging. Child controls, page indicator navigation, and programmatic paging remain available. |
 | `showPagingControl` | Shows the native dots when pages exist. Defaults to `false`. |
 | `scrollToView(indexOrView, animated = true)` | Moves to a valid index or to a view in the pager. Adjacent pages animate, including the wrap. Other targets jump directly. |
@@ -114,6 +116,6 @@ Pages stay mounted while paging so their controls retain state. `cacheSize` cont
 
 When the array is empty the pager has no selected view and reports `currentPage` as `0`.
 
-For example, a pager with `width: '78%'`, `clipViews: false`, and a wider parent gives page content room to extend into the side margins. Keep clipping disabled on any ancestor whose bounds the content should cross. Swipes still start inside the pager's frame.
+For example, a pager with `width: '78%'`, `clipViews: false`, and a wider parent gives page content room to extend into the side margins. Keep clipping disabled on any ancestor whose bounds the content should cross. Use `hitRect` to let swipes begin in the visible margins. For example, a centered pager with `left: 18` and `right: 18` can use `{ x: -18, y: 0, width: pager.rect.width + 36, height: pager.rect.height }`. Recompute it after a layout size change. Ancestor views still need to accept touches over the extended area.
 
 The [Classic example](example/app.js) pairs horizontal paging with vertical native dots and uses **Previous** and **Next** to jump without animation.

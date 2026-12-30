@@ -304,6 +304,7 @@ static const NSInteger MinimumCacheSize = 3;
   NSArray<TiViewProxy *> *_pages;
   NSSet<TiViewProxy *> *_positionedPages;
   CGSize _pageSize;
+  CGRect _hitRect;
   NSInteger _currentPage;
   NSInteger _requestedPage;
   NSInteger _currentSlot;
@@ -327,6 +328,7 @@ static const NSInteger MinimumCacheSize = 3;
 {
   [super initializeState];
   _infinite = YES;
+  _hitRect = CGRectNull;
   _scrollingEnabled = YES;
   _clipViews = YES;
   _cacheSize = MinimumCacheSize;
@@ -707,6 +709,38 @@ static const NSInteger MinimumCacheSize = 3;
 {
   // In loop mode the scroll view's ends are temporary page slots.
   _scrollView.bounces = !_infinite && !_disableBounce;
+}
+
+- (void)setHitRect_:(id)value
+{
+  CGRect rect = [TiUtils rectValue:value];
+  if (!isfinite(rect.origin.x) || !isfinite(rect.origin.y) ||
+      !isfinite(rect.size.width) || !isfinite(rect.size.height) ||
+      rect.size.width <= 0 || rect.size.height <= 0) {
+    _hitRect = CGRectNull;
+    return;
+  }
+  _hitRect = rect;
+}
+
+- (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event
+{
+  if (CGRectIsNull(_hitRect)) {
+    return [super hitTest:point withEvent:event];
+  }
+  if (!CGRectContainsPoint(_hitRect, point)) {
+    return nil;
+  }
+  if (CGRectContainsPoint(self.bounds, point)) {
+    return [super hitTest:point withEvent:event];
+  }
+  if (self.hidden || self.alpha < 0.01 || !self.userInteractionEnabled ||
+      ![self interactionEnabled] || !_scrollView.scrollEnabled) {
+    return nil;
+  }
+
+  // Route the extended area to the pan recognizer without tapping a neighboring page.
+  return _scrollView;
 }
 
 - (void)setClipViews_:(id)value

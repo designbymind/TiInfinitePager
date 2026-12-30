@@ -223,6 +223,17 @@
   [self addSubview:_control];
 }
 
+- (void)setPagingControlBackgroundStyle_:(id)value
+{
+  UIPageControlBackgroundStyle style = UIPageControlBackgroundStyleProminent;
+  if ([@"minimal" isEqual:value]) {
+    style = UIPageControlBackgroundStyleMinimal;
+  } else if ([@"automatic" isEqual:value]) {
+    style = UIPageControlBackgroundStyleAutomatic;
+  }
+  _control.backgroundStyle = style;
+}
+
 - (void)layoutSubviews
 {
   [super layoutSubviews];

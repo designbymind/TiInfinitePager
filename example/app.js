@@ -16,7 +16,15 @@ const pager = InfinitePager.createView({
     cacheSize: pages.length,
     pagingDirection: 'horizontal',
     infinite: true,
-    scrollingEnabled: false
+    left: 18,
+    right: 18,
+    clipViews: false
+});
+pager.addEventListener('postlayout', function () {
+    const bounds = pager.rect;
+    if (bounds.width && bounds.height) {
+        pager.hitRect = { x: -18, y: 0, width: bounds.width + 36, height: bounds.height };
+    }
 });
 const pageDots = InfinitePager.createNativePagingControl({
     pager: pager,
@@ -24,7 +32,7 @@ const pageDots = InfinitePager.createNativePagingControl({
     right: 8,
     width: 44,
     height: 220,
-    pagingControlColor: '#24314B',
+    pagingControlBackgroundStyle: 'minimal',
     pageIndicatorColor: '#C0CBE0',
     currentPageIndicatorColor: '#FFE291',
     preferredIndicatorImage: Ti.UI.iOS.systemImage('circle.fill')
