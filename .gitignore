@@ -1,0 +1,5 @@
+.DS_Store
+ios/build/
+ios/dist/
+ios/metadata.json
+xcuserdata/
